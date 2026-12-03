@@ -43,7 +43,7 @@ radius: {
 
 ## Install the demo
 
-Three arbitrary items, straight from the live registry — a component, a composite and a hook:
+In an existing shadcn project, add the Kromm namespace to your `components.json`, then install an item. These commands use the published registry and require access to `ui.kromm.io`:
 
 ```bash
 npx shadcn@latest registry add @kromm=https://ui.kromm.io/r/styles/base-nova/{name}.json
@@ -52,6 +52,8 @@ npx shadcn@latest add @kromm/signature-pad   # canvas signature capture
 npx shadcn@latest add @kromm/code-block      # shiki code block with copy/collapse
 npx shadcn@latest add @kromm/use-file-upload # drag & drop upload state machine
 ```
+
+If the hosted registry is unavailable, clone this repository, install dependencies, run `pnpm registry:all`, then start the docs site with `pnpm dev`. Use `http://localhost:3000/r/styles/base-nova/{name}.json` as the registry URL in your shadcn project.
 
 Everything on [ui.kromm.io](https://ui.kromm.io) is served as static JSON from a CDN — no serverless registry functions, deployed-artifact caching, and a verification gate that fails the build if an item's imports, metadata or namespaces don't line up.
 
@@ -65,7 +67,7 @@ Everything on [ui.kromm.io](https://ui.kromm.io) is served as static JSON from a
 | hooks (all bases) | use-copy-to-clipboard, use-file-upload, use-scroll-position, use-slider-input |
 | themes & fonts | 24 themes (neutral, stone, zinc, mauve, olive, mist, taupe + hue accents), 47 font items (body + heading) |
 
-All of it under every `base`-×-`style` combination in [`/r/styles`](/r/styles/index.json).
+All of it under every `base`-×-`style` combination in [`/r/styles`](https://ui.kromm.io/r/styles/index.json).
 
 ## Project structure
 
@@ -100,7 +102,7 @@ All of it under every `base`-×-`style` combination in [`/r/styles`](/r/styles/i
 
 - **CI:** GitHub Actions runs format/lint (`pnpm check`), design-system lint (`pnpm lint:ds:errors`), the full registry build + verification (`pnpm build`), and typecheck on every PR and push to `main`.
 - **Gates:** `pnpm registry:verify` fails on undeclared dependencies, internal-alias leaks, unresolved style tokens, malformed manifests and unnamespaced internal references — with the full defect list, not the first failure.
-- **Releases:** documented in the [changelog](https://ui.kromm.io/docs/changelog); items ship per-build with deployment-versioned URLs.
+- **Distribution:** The project currently distributes registry items through site builds.
 - **Contributing:** see [CONTRIBUTING.md](./CONTRIBUTING.md) — setup, conventions, and how AI agents contribute (and how their output is validated).
 
 ## For AI agents
@@ -109,7 +111,7 @@ The docs site machine-readable surface is first-class: `llms.txt`, `.well-known/
 
 ## Status & adoption
 
-Public and MIT-licensed since day one; the catalog is installable and the pipeline is green. Adoption numbers are intentionally absent here — we'd rather report them when they're real. Feedback, issues and PRs are the current growth channel: [open an issue](https://github.com/kromm-solutions/ui/issues/new/choose).
+Kromm UI is a public MIT-licensed shadcn registry. See [GitHub Actions](https://github.com/kromm-solutions/ui/actions) for current CI results. If an install fails, include the registry item URL and the CLI error when you [open an issue](https://github.com/kromm-solutions/ui/issues/new/choose).
 
 ## License
 
