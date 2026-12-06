@@ -27,6 +27,14 @@ const ComponentsPage = () => {
           <p className="text-sm text-muted-foreground">
             Browse live examples and source code for KROMM UI components.
           </p>
+          <DocsNavLink
+            href={ROUTES.DOCS_COMPONENTS}
+            size="sm"
+            className="w-fit"
+            transitionTypes={["nav-forward"]}
+          >
+            Browse component documentation
+          </DocsNavLink>
         </header>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {components.map((c) => (
