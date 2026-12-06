@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 
+import { ComponentPreview } from "@/components/docs/component-preview";
 import { DocsNavLink } from "@/components/docs/docs-nav-link";
 import { PageTransition } from "@/components/layout/page-transition";
 import { Badge } from "@/components/ui/badge";
@@ -11,15 +12,27 @@ import { getComponent, getCatalog } from "@/lib/catalog";
 const PatternPreview = async ({
   base,
   patternName,
+  component,
 }: {
   base: string;
   patternName: string;
+  component: string;
 }) => {
   const importMap: Record<
     string,
     Record<string, () => Promise<{ default: ComponentType }>>
   > = {
     aria: {
+      "rich-text-editor-default": async () => {
+        const { RichTextEditorDefault } =
+          await import("@/registry-kromm-ui/bases/aria/examples/rich-text-editor/rich-text-editor-default");
+        return { default: RichTextEditorDefault };
+      },
+      "rich-text-editor-full": async () => {
+        const { RichTextEditorFull } =
+          await import("@/registry-kromm-ui/bases/aria/examples/rich-text-editor/rich-text-editor-full");
+        return { default: RichTextEditorFull };
+      },
       "signature-pad-default": async () => {
         const { SignaturePadDefault } =
           await import("@/registry-kromm-ui/bases/aria/examples/signature-pad/signature-pad-default");
@@ -42,6 +55,16 @@ const PatternPreview = async ({
           await import("@/registry-kromm-ui/bases/base/examples/code-block/code-block-default");
         return { default: CodeBlockDefault };
       },
+      "rich-text-editor-default": async () => {
+        const { RichTextEditorDefault } =
+          await import("@/registry-kromm-ui/bases/base/examples/rich-text-editor/rich-text-editor-default");
+        return { default: RichTextEditorDefault };
+      },
+      "rich-text-editor-full": async () => {
+        const { RichTextEditorFull } =
+          await import("@/registry-kromm-ui/bases/base/examples/rich-text-editor/rich-text-editor-full");
+        return { default: RichTextEditorFull };
+      },
       "signature-pad-default": async () => {
         const { SignaturePadDefault } =
           await import("@/registry-kromm-ui/bases/base/examples/signature-pad/signature-pad-default");
@@ -54,6 +77,16 @@ const PatternPreview = async ({
       },
     },
     radix: {
+      "rich-text-editor-default": async () => {
+        const { RichTextEditorDefault } =
+          await import("@/registry-kromm-ui/bases/radix/examples/rich-text-editor/rich-text-editor-default");
+        return { default: RichTextEditorDefault };
+      },
+      "rich-text-editor-full": async () => {
+        const { RichTextEditorFull } =
+          await import("@/registry-kromm-ui/bases/radix/examples/rich-text-editor/rich-text-editor-full");
+        return { default: RichTextEditorFull };
+      },
       "signature-pad-default": async () => {
         const { SignaturePadDefault } =
           await import("@/registry-kromm-ui/bases/radix/examples/signature-pad/signature-pad-default");
@@ -77,7 +110,13 @@ const PatternPreview = async ({
   }
 
   const { default: Component } = await loader();
-  return <Component />;
+  return (
+    <ComponentPreview
+      src={`registry-kromm-ui/bases/${base}/examples/${component}/${patternName}.tsx`}
+    >
+      <Component />
+    </ComponentPreview>
+  );
 };
 
 export const generateStaticParams = () => {
@@ -127,9 +166,11 @@ export default async function ComponentPage({
                   <p className="text-sm text-muted-foreground">
                     {p.description}
                   </p>
-                  <div className="border rounded-lg overflow-hidden">
-                    <PatternPreview base={base} patternName={p.name} />
-                  </div>
+                  <PatternPreview
+                    base={base}
+                    component={component}
+                    patternName={p.name}
+                  />
                 </div>
               </TabsContent>
             ))}
@@ -141,9 +182,11 @@ export default async function ComponentPage({
             <p className="text-sm text-muted-foreground">
               {comp.patterns[0].description}
             </p>
-            <div className="border rounded-lg overflow-hidden">
-              <PatternPreview base={base} patternName={comp.patterns[0].name} />
-            </div>
+            <PatternPreview
+              base={base}
+              component={component}
+              patternName={comp.patterns[0].name}
+            />
           </div>
         )}
       </div>
