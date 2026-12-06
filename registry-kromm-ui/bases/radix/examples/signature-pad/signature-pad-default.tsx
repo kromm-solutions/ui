@@ -18,12 +18,15 @@ export const SignaturePadDefault = () => (
     <SignaturePadCanvas className="h-48" />
     <SignaturePadActions className="absolute bottom-0 w-full">
       <SignaturePadAction>
-        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+        <div className="flex h-4 min-w-0 items-center gap-1 sm:gap-2 @max-[18rem]:h-9">
           <SignaturePadUndo className="@max-[18rem]:size-9 @max-[18rem]:p-0">
             <Undo2 data-icon="inline-start" />
             <span className="@max-[18rem]:sr-only">Undo</span>
           </SignaturePadUndo>
-          <Separator orientation="vertical" className="h-4 self-center" />
+          <Separator
+            orientation="vertical"
+            className="@max-[18rem]:h-4 @max-[18rem]:self-center"
+          />
           <SignaturePadClear className="@max-[18rem]:size-9 @max-[18rem]:p-0">
             <Eraser data-icon="inline-start" />
             <span className="@max-[18rem]:sr-only">Clear</span>
