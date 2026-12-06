@@ -131,7 +131,7 @@ export function RichTextEditorToolbarButton({
 
   const commandStateKey = command ? COMMAND_STATE_KEYS[command] : null;
   const isActive = active ?? (commandStateKey ? state[commandStateKey] : false);
-  const baseDisabled = disabled ?? (contextDisabled || readOnly);
+  const baseDisabled = contextDisabled || readOnly || (disabled ?? false);
   const isDisabled =
     command === "undo"
       ? baseDisabled || !state.canUndo
@@ -168,7 +168,7 @@ export function RichTextEditorToolbarButton({
     <button
       {...props}
       aria-label={ariaLabel}
-      aria-pressed={isActive}
+      aria-pressed={commandStateKey || active !== undefined ? isActive : undefined}
       className={cn(
         "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors",
         "hover:bg-accent hover:text-accent-foreground",
