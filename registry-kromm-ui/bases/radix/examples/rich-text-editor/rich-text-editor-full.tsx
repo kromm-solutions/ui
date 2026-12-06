@@ -78,7 +78,7 @@ function HighlightControls() {
           className="size-6 rounded-full border"
           key={color}
           onClick={() => editor.chain().focus().toggleHighlight({ color }).run()}
-          style={{ background: `var(--highlight-${color})` }}
+          style={{ background: `var(--highlight-${color}, ${color})` }}
           type="button"
         />
       ))}
