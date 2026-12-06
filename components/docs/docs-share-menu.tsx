@@ -51,6 +51,7 @@ export const DocsShareMenu = ({
       <DropdownMenuTrigger asChild>
         <Button
           className="hidden sm:flex size-7 border-none active:scale-none"
+          aria-label="Share page"
           variant="secondary"
           size="icon-sm"
           onMouseEnter={handleMouseEnter}
