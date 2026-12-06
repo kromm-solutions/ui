@@ -27,21 +27,21 @@ interface UseSignatureHistoryReturn {
   canRedo: boolean;
 }
 
-export function useSignatureHistory({
+export const useSignatureHistory = ({
   value: controlledValue,
   defaultValue = null,
   onValueChange,
   onValueChangeLegacy,
   penColor = "currentColor",
   penWidth = 2,
-}: UseSignatureHistoryOptions): UseSignatureHistoryReturn {
+}: UseSignatureHistoryOptions): UseSignatureHistoryReturn => {
   const isControlled = controlledValue !== undefined;
 
   const [internalValue, setInternalValue] =
     React.useState<SignatureData | null>(defaultValue);
 
-  const [past, setPast] = React.useState<SignatureData[]>([]);
-  const [future, setFuture] = React.useState<SignatureData[]>([]);
+  const [past, setPast] = React.useState<(SignatureData | null)[]>([]);
+  const [future, setFuture] = React.useState<(SignatureData | null)[]>([]);
 
   const value = isControlled ? (controlledValue ?? null) : internalValue;
 
@@ -82,9 +82,7 @@ export function useSignatureHistory({
         return;
       }
 
-      if (value) {
-        setPast((previous) => [...previous, value]);
-      }
+      setPast((previous) => [...previous, value]);
 
       setFuture([]);
       commit(nextValue);
@@ -111,7 +109,7 @@ export function useSignatureHistory({
 
     setPast((items) => items.slice(0, -1));
 
-    setFuture((items) => [...(value ? [value] : []), ...items]);
+    setFuture((items) => [value, ...items]);
 
     commit(previous ?? null);
   }, [commit, past, value]);
@@ -121,13 +119,13 @@ export function useSignatureHistory({
       return;
     }
 
-    const next = future[0];
+    const [next] = future;
 
     setFuture((items) => items.slice(1));
 
-    setPast((items) => [...items, ...(value ? [value] : [])]);
+    setPast((items) => [...items, value]);
 
-    commit(next);
+    commit(next ?? null);
   }, [commit, future, value]);
 
   return {
@@ -139,4 +137,4 @@ export function useSignatureHistory({
     undo,
     value,
   };
-}
+};

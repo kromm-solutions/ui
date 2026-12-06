@@ -1,6 +1,7 @@
 "use client";
 
-import { Eraser, Save, Undo2 } from "lucide-react";
+import { ChevronDown, Eraser, Save, Undo2 } from "lucide-react";
+import { Select } from "radix-ui";
 import { useState } from "react";
 
 import {
@@ -24,13 +25,15 @@ import {
   FieldSet,
 } from "@/registry/bases/radix/ui/field";
 import { Input } from "@/registry/bases/radix/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/registry/bases/radix/ui/native-select";
 import { Separator } from "@/registry/bases/radix/ui/separator";
 
-export function SignaturePadField() {
+const agreements = [
+  { label: "Non-disclosure agreement", value: "nda" },
+  { label: "Employment contract", value: "contract" },
+  { label: "Service agreement", value: "services" },
+];
+
+export const SignaturePadField = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [agreement, setAgreement] = useState("nda");
@@ -45,14 +48,14 @@ export function SignaturePadField() {
     signature: signature ? "" : "Add your signature before submitting.",
   };
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(true);
     if (errors.name || errors.email || errors.signature) {
       return;
     }
     console.log({ agreement, email, name, signature });
-  }
+  };
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-md">
@@ -90,23 +93,50 @@ export function SignaturePadField() {
             <FieldError>{submitted && errors.email}</FieldError>
           </Field>
           <Field>
-            <FieldLabel htmlFor="signature-agreement">Agreement</FieldLabel>
-            <NativeSelect
-              id="signature-agreement"
+            <FieldLabel
+              id="signature-agreement-label"
+              htmlFor="signature-agreement"
+            >
+              Agreement
+            </FieldLabel>
+            <Select.Root
               name="agreement"
               value={agreement}
-              onChange={(event) => setAgreement(event.target.value)}
+              onValueChange={setAgreement}
             >
-              <NativeSelectOption value="nda">
-                Non-disclosure agreement
-              </NativeSelectOption>
-              <NativeSelectOption value="contract">
-                Employment contract
-              </NativeSelectOption>
-              <NativeSelectOption value="services">
-                Service agreement
-              </NativeSelectOption>
-            </NativeSelect>
+              <Select.Trigger
+                id="signature-agreement"
+                aria-labelledby="signature-agreement-label"
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/30 flex h-9 w-full items-center justify-between gap-2 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+              >
+                <Select.Value />
+                <Select.Icon asChild>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-4 shrink-0 opacity-60"
+                  />
+                </Select.Icon>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Content
+                  position="popper"
+                  sideOffset={4}
+                  className="bg-popover text-popover-foreground z-50 min-w-44 rounded-md border p-1 shadow-md min-w-(--radix-select-trigger-width)"
+                >
+                  <Select.Viewport>
+                    {agreements.map((option) => (
+                      <Select.Item
+                        key={option.value}
+                        value={option.value}
+                        className="relative cursor-default rounded-sm px-2 py-1.5 text-sm outline-none data-highlighted:bg-accent data-[state=checked]:font-medium"
+                      >
+                        <Select.ItemText>{option.label}</Select.ItemText>
+                      </Select.Item>
+                    ))}
+                  </Select.Viewport>
+                </Select.Content>
+              </Select.Portal>
+            </Select.Root>
             <FieldDescription>
               The document this signature applies to.
             </FieldDescription>
@@ -114,33 +144,37 @@ export function SignaturePadField() {
           <Field data-invalid={submitted && !!errors.signature}>
             <FieldLabel>Signature</FieldLabel>
             <SignaturePad
+              className="@container"
               aria-invalid={submitted && !!errors.signature}
               onValueChange={setSignature}
               onSave={(url) => console.log(url)}
             >
-              <SignaturePadCanvas />
-              <SignaturePadActions>
+              <SignaturePadCanvas className="h-48" />
+              <SignaturePadActions className="border-t">
                 <SignaturePadAction>
-                  <div className="flex items-center gap-1 sm:gap-2 h-4">
-                    <SignaturePadUndo>
+                  <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+                    <SignaturePadUndo className="@max-[18rem]:size-9 @max-[18rem]:p-0">
                       <Undo2 data-icon="inline-start" />
-                      Undo
+                      <span className="@max-[18rem]:sr-only">Undo</span>
                     </SignaturePadUndo>
-                    <Separator orientation="vertical" />
-                    <SignaturePadClear>
+                    <Separator
+                      orientation="vertical"
+                      className="h-4 self-center"
+                    />
+                    <SignaturePadClear className="@max-[18rem]:size-9 @max-[18rem]:p-0">
                       <Eraser data-icon="inline-start" />
-                      Clear
+                      <span className="@max-[18rem]:sr-only">Clear</span>
                     </SignaturePadClear>
                   </div>
-                  <SignaturePadSave>
+                  <SignaturePadSave className="@max-[18rem]:size-9 @max-[18rem]:p-0">
                     <Save data-icon="inline-start" />
-                    Save
+                    <span className="@max-[18rem]:sr-only">Save</span>
                   </SignaturePadSave>
                 </SignaturePadAction>
               </SignaturePadActions>
             </SignaturePad>
             <FieldDescription>
-              Draw with your mouse or finger, then save.
+              Draw with your mouse or finger, then sign the document.
             </FieldDescription>
             <FieldError>{submitted && errors.signature}</FieldError>
           </Field>
@@ -154,4 +188,4 @@ export function SignaturePadField() {
       </FieldSet>
     </form>
   );
-}
+};
