@@ -24,7 +24,7 @@ const themePrimaryBySlug = Object.fromEntries(
 
 const navItems = [
   { href: ROUTES.DOCS, label: "Docs" },
-  { href: ROUTES.DOCS_COMPONENTS, label: "Components" },
+  { href: ROUTES.COMPONENTS, label: "Components" },
   { href: ROUTES.DOCS_CHANGELOG, label: "Changelog" },
 ];
 
