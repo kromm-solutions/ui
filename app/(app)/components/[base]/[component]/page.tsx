@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 
+import { DocsNavLink } from "@/components/docs/docs-nav-link";
+import { PageTransition } from "@/components/layout/page-transition";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ROUTES } from "@/constants/routes";
 import { getComponent, getCatalog } from "@/lib/catalog";
 
 const PatternPreview = async ({
@@ -94,45 +97,56 @@ export default async function ComponentPage({
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl">
-      <header className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold">{comp.name}</h1>
-        <Badge variant="outline">{comp.base}</Badge>
-      </header>
-      <p className="text-sm text-muted-foreground">{comp.description}</p>
+    <PageTransition>
+      <div className="p-6 space-y-6 max-w-4xl">
+        <DocsNavLink
+          href={ROUTES.COMPONENTS}
+          size="sm"
+          transitionTypes={["nav-back"]}
+        >
+          Components
+        </DocsNavLink>
+        <header className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-bold">{comp.name}</h1>
+          <Badge variant="outline">{comp.base}</Badge>
+        </header>
+        <p className="text-sm text-muted-foreground">{comp.description}</p>
 
-      {comp.patterns.length > 1 && (
-        <Tabs defaultValue={comp.patterns[0].name}>
-          <TabsList className="w-full">
+        {comp.patterns.length > 1 && (
+          <Tabs defaultValue={comp.patterns[0].name}>
+            <TabsList className="w-full">
+              {comp.patterns.map((p) => (
+                <TabsTrigger key={p.name} value={p.name}>
+                  {p.title}
+                </TabsTrigger>
+              ))}
+            </TabsList>
             {comp.patterns.map((p) => (
-              <TabsTrigger key={p.name} value={p.name}>
-                {p.title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {comp.patterns.map((p) => (
-            <TabsContent key={p.name} value={p.name} className="mt-4">
-              <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">{p.description}</p>
-                <div className="border rounded-lg overflow-hidden">
-                  <PatternPreview base={base} patternName={p.name} />
+              <TabsContent key={p.name} value={p.name} className="mt-4">
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    {p.description}
+                  </p>
+                  <div className="border rounded-lg overflow-hidden">
+                    <PatternPreview base={base} patternName={p.name} />
+                  </div>
                 </div>
-              </div>
-            </TabsContent>
-          ))}
-        </Tabs>
-      )}
+              </TabsContent>
+            ))}
+          </Tabs>
+        )}
 
-      {comp.patterns.length === 1 && (
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            {comp.patterns[0].description}
-          </p>
-          <div className="border rounded-lg overflow-hidden">
-            <PatternPreview base={base} patternName={comp.patterns[0].name} />
+        {comp.patterns.length === 1 && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              {comp.patterns[0].description}
+            </p>
+            <div className="border rounded-lg overflow-hidden">
+              <PatternPreview base={base} patternName={comp.patterns[0].name} />
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </PageTransition>
   );
 }

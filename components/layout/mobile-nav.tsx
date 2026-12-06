@@ -3,7 +3,6 @@
 import type { Root as PageTreeRoot } from "fumadocs-core/page-tree";
 import type { LinkProps } from "next/link";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -29,19 +28,18 @@ const MobileLink = ({
   children: React.ReactNode;
   className?: string;
 }) => {
-  const router = useRouter();
   const playClick = useFeedback({ sound: "click" });
 
   const handleClick = useCallback(() => {
     playClick();
-    router.push(href.toString());
     onOpenChange?.(false);
-  }, [router, href, onOpenChange, playClick]);
+  }, [onOpenChange, playClick]);
 
   return (
     <Link
       href={href}
-      onClick={handleClick}
+      onNavigate={handleClick}
+      transitionTypes={["nav-forward"]}
       className={cn("text-2xl font-medium", className)}
       {...props}
     >

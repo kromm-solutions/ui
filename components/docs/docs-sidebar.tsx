@@ -56,7 +56,7 @@ const SidebarPageGroup = ({
                 className={MENU_BUTTON_CLS}
                 isActive={page.url === pathname}
               >
-                <Link href={page.url}>
+                <Link href={page.url} transitionTypes={["nav-forward"]}>
                   <span className="absolute inset-0 flex w-(--sidebar-menu-width) bg-transparent" />
                   {page.name}
                 </Link>
@@ -102,7 +102,7 @@ export const DocsSidebar = ({
                         : pathname.startsWith(href)
                     }
                   >
-                    <Link href={href}>
+                    <Link href={href} transitionTypes={["nav-forward"]}>
                       <span className="absolute inset-0 flex w-(--sidebar-menu-width) bg-transparent" />
                       {name}
                     </Link>
