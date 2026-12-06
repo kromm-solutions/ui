@@ -155,7 +155,7 @@ export const SignaturePadField = () => {
               onValueChange={setSignature}
             >
               <SignaturePadCanvas className="h-48" />
-              <SignaturePadActions className="border-t">
+              <SignaturePadActions>
                 <SignaturePadAction>
                   <div className="flex min-w-0 items-center gap-1 sm:gap-2">
                     <SignaturePadUndo className="@max-[18rem]:size-9 @max-[18rem]:p-0">
@@ -175,7 +175,7 @@ export const SignaturePadField = () => {
               </SignaturePadActions>
             </SignaturePad>
             <FieldDescription>
-              Draw with your mouse or finger, then sign the document.
+              Draw with your mouse or finger, then save.
             </FieldDescription>
             <FieldError>{submitted && errors.signature}</FieldError>
           </Field>

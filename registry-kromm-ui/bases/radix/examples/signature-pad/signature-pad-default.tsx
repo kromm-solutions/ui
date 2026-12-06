@@ -14,9 +14,9 @@ import {
 import { Separator } from "@/registry/bases/radix/ui/separator";
 
 export const SignaturePadDefault = () => (
-  <SignaturePad className="@container">
+  <SignaturePad className="@container relative">
     <SignaturePadCanvas className="h-48" />
-    <SignaturePadActions className="border-t">
+    <SignaturePadActions className="absolute bottom-0 w-full">
       <SignaturePadAction>
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           <SignaturePadUndo className="@max-[18rem]:size-9 @max-[18rem]:p-0">
