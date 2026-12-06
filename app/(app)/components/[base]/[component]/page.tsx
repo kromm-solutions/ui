@@ -55,11 +55,6 @@ const PatternPreview = async ({
           await import("@/registry-kromm-ui/bases/base/examples/code-block/code-block-default");
         return { default: CodeBlockDefault };
       },
-      "paper-default": async () => {
-        const { PaperDefault } =
-          await import("@/registry-kromm-ui/bases/base/examples/paper/paper-default");
-        return { default: PaperDefault };
-      },
       "rich-text-editor-default": async () => {
         const { RichTextEditorDefault } =
           await import("@/registry-kromm-ui/bases/base/examples/rich-text-editor/rich-text-editor-default");

@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { GripVertical, Plus } from "lucide-react";
 import * as React from "react";
 
+import { useRichTextEditorState } from "../hooks/use-editor-state";
 import { useRichTextEditor } from "../rich-text-editor-context";
 
 type RichTextEditorBlockHandleProps = React.ComponentProps<"div">;
@@ -18,6 +19,7 @@ export function RichTextEditorBlockHandle({
   ...props
 }: RichTextEditorBlockHandleProps) {
   const { editor, features, readOnly, disabled } = useRichTextEditor();
+  useRichTextEditorState(editor); // keep aligned with doc/selection changes
   const [position, setPosition] = React.useState<{
     left: number;
     nodePos: number;
@@ -35,23 +37,8 @@ export function RichTextEditorBlockHandle({
     }
 
     const dom = editor.view.dom;
-    const root = dom.closest("[data-slot=rich-text-editor]");
 
-    if (!root) {
-      return;
-    }
-
-    const handleMouseMove = (event: Event) => {
-      if (!(event instanceof MouseEvent) || !(event.target instanceof Element)) {
-        return;
-      }
-      if (event.target.closest("[data-slot=rich-text-editor-block-handle]")) {
-        return;
-      }
-      if (!dom.contains(event.target)) {
-        setPosition(null);
-        return;
-      }
+    const handleMouseMove = (event: MouseEvent) => {
       const pos = editor.view.posAtCoords({
         left: event.clientX,
         top: event.clientY,
@@ -65,8 +52,10 @@ export function RichTextEditorBlockHandle({
       // Resolve the top-level block under the pointer.
       const $pos = editor.state.doc.resolve(pos.pos);
       const nodePos = $pos.depth > 0 ? $pos.before(1) : pos.pos;
-      const block = editor.view.nodeDOM(nodePos);
-      if (!(block instanceof HTMLElement)) {
+      const coords = editor.view.coordsAtPos(nodePos);
+      const root = dom.closest("[data-slot=rich-text-editor]");
+
+      if (!root) {
         setPosition(null);
         return;
       }
@@ -75,18 +64,18 @@ export function RichTextEditorBlockHandle({
       setPosition({
         left: 4,
         nodePos,
-        top: block.getBoundingClientRect().top - rootRect.top,
+        top: coords.top - rootRect.top,
       });
     };
 
     const handleMouseLeave = () => setPosition(null);
 
-    root.addEventListener("mousemove", handleMouseMove);
-    root.addEventListener("mouseleave", handleMouseLeave);
+    dom.addEventListener("mousemove", handleMouseMove);
+    dom.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
-      root.removeEventListener("mousemove", handleMouseMove);
-      root.removeEventListener("mouseleave", handleMouseLeave);
+      dom.removeEventListener("mousemove", handleMouseMove);
+      dom.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, [disabled, editor, features.blockHandle, readOnly]);
 
@@ -95,18 +84,15 @@ export function RichTextEditorBlockHandle({
   }
 
   const insertBelow = () => {
-    const block = editor.state.doc.nodeAt(position.nodePos);
-    if (block) {
-      editor
-        .chain()
-        .focus()
-        .insertContentAt(position.nodePos + block.nodeSize, { type: "paragraph" })
-        .run();
-    }
+    editor
+      .chain()
+      .focus()
+      .insertContentAt(position.nodePos + 1, { type: "paragraph" })
+      .run();
   };
 
   const selectBlock = () => {
-    editor.chain().focus().setNodeSelection(position.nodePos).run();
+    editor.commands.setNodeSelection(position.nodePos);
   };
 
   return (
@@ -126,7 +112,7 @@ export function RichTextEditorBlockHandle({
       </button>
       <button
         aria-label="Select block"
-        className="text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex size-6 items-center justify-center rounded-md"
+        className="text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex size-6 cursor-grab items-center justify-center rounded-md active:cursor-grabbing"
         onClick={selectBlock}
         type="button"
       >
