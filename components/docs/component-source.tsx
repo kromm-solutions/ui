@@ -15,16 +15,21 @@ const ComponentCode = ({
   highlightedCode,
   language,
   title,
+  floatingControls = false,
 }: {
   code: string;
   highlightedCode: string;
   language: string;
   title: string | undefined;
+  floatingControls?: boolean;
 }) => (
   <figure data-rehype-pretty-code-figure="" className="[&>pre]:max-h-96">
     {title ? (
       <figcaption
-        className="text-code-foreground flex items-center gap-2 [&_svg]:size-4 [&_svg]:opacity-70"
+        className={cn(
+          "text-code-foreground flex items-center gap-2 [&_svg]:size-4 [&_svg]:opacity-70",
+          floatingControls && "sr-only"
+        )}
         data-language={language}
         data-rehype-pretty-code-title=""
       >
@@ -32,7 +37,9 @@ const ComponentCode = ({
         {title}
       </figcaption>
     ) : null}
-    <CopyButton event="copy_primitive_code" value={code} />
+    {!floatingControls && (
+      <CopyButton event="copy_primitive_code" value={code} />
+    )}
     <div dangerouslySetInnerHTML={{ __html: highlightedCode }} />
   </figure>
 );
@@ -45,7 +52,7 @@ export const ComponentSource = async ({
   collapsible = true,
   className,
   language,
-  navTriggerClassName,
+  floatingControls = false,
 }: {
   name?: string;
   src?: string;
@@ -54,7 +61,7 @@ export const ComponentSource = async ({
   collapsible?: boolean;
   className?: string;
   language?: string;
-  navTriggerClassName?: string;
+  floatingControls?: boolean;
 }) => {
   let code: string | null = null;
 
@@ -91,13 +98,23 @@ export const ComponentSource = async ({
   return (
     <CodeCollapsibleWrapper
       className={className}
-      navTriggerClassName={cn(!title && "top-8", navTriggerClassName)}
+      navTriggerClassName={cn(!title && "top-8", floatingControls && "top-2")}
+      floatingAction={
+        floatingControls ? (
+          <CopyButton
+            className="static"
+            event="copy_primitive_code"
+            value={code}
+          />
+        ) : undefined
+      }
     >
       <ComponentCode
         code={code}
         highlightedCode={highlightedCode}
         language={lang}
         title={title}
+        floatingControls={floatingControls}
       />
     </CodeCollapsibleWrapper>
   );

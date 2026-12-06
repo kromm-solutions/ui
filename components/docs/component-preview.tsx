@@ -44,15 +44,10 @@ export const ComponentPreview = ({
           src={src}
           title={title}
           base={base}
-          navTriggerClassName="top-2"
+          floatingControls
           className={cn(
             "bg-code md:mx-0 [&_[data-rehype-pretty-code-figure]]:mx-0 [&_[data-rehype-pretty-code-figure]]:rounded-none",
-            // Inside a preview the collapsible sits below the divider, so the
-            // default docs margin (mt-6) would leave an empty band under it.
-            // The pre keeps a top strip instead so the Expand/Copy buttons
-            // do not collide with the first code line.
-            preview &&
-              "border-t [&_[data-slot=collapsible-content]]:mt-0 [&_pre]:pt-11"
+            preview && "border-t"
           )}
         />
       ) : null}

@@ -15,9 +15,11 @@ export const CodeCollapsibleWrapper = ({
   className,
   children,
   navTriggerClassName,
+  floatingAction,
   ...props
 }: React.ComponentProps<typeof Collapsible> & {
   navTriggerClassName?: string;
+  floatingAction?: React.ReactNode;
 }) => {
   const [isOpened, setIsOpened] = useState(false);
 
@@ -29,13 +31,14 @@ export const CodeCollapsibleWrapper = ({
       className={cn("group/collapsible relative md:-mx-1", className)}
       {...props}
     >
-      <CollapsibleTrigger asChild>
-        <div
-          className={cn(
-            "absolute top-1.5 right-9 z-10 flex items-center",
-            navTriggerClassName
-          )}
-        >
+      <div
+        className={cn(
+          "absolute top-1.5 right-9 z-10 flex items-center",
+          navTriggerClassName,
+          floatingAction && "bg-code right-2 rounded-md"
+        )}
+      >
+        <CollapsibleTrigger asChild>
           <Button
             variant="ghost"
             size="sm"
@@ -43,23 +46,29 @@ export const CodeCollapsibleWrapper = ({
           >
             {isOpened ? "Collapse" : "Expand"}
           </Button>
-          <Separator orientation="vertical" className="mx-1.5 h-4!" />
-        </div>
-      </CollapsibleTrigger>
+        </CollapsibleTrigger>
+        <Separator orientation="vertical" className="mx-1.5 h-4!" />
+        {floatingAction}
+      </div>
       <CollapsibleContent
         forceMount
-        className="relative mt-6 overflow-hidden data-[state=closed]:max-h-64 data-[state=closed]:[content-visibility:auto] [&>figure]:mt-0 [&>figure]:md:mx-0!"
+        className={cn(
+          "relative overflow-hidden data-[state=closed]:max-h-64 data-[state=closed]:[content-visibility:auto] [&>figure]:mt-0 [&>figure]:md:mx-0!",
+          !floatingAction && "mt-6"
+        )}
       >
         {children}
       </CollapsibleContent>
 
-      <div className="absolute inset-x-0 -bottom-2 flex h-20 items-center justify-center rounded-b-lg bg-linear-to-b from-code/70 to-code group-data-[state=open]/collapsible:hidden">
-        <CollapsibleTrigger asChild>
-          <Button variant="outline" size="sm">
-            Expand
-          </Button>
-        </CollapsibleTrigger>
-      </div>
+      {!floatingAction && (
+        <div className="absolute inset-x-0 -bottom-2 flex h-20 items-center justify-center rounded-b-lg bg-linear-to-b from-code/70 to-code group-data-[state=open]/collapsible:hidden">
+          <CollapsibleTrigger asChild>
+            <Button variant="outline" size="sm">
+              Expand
+            </Button>
+          </CollapsibleTrigger>
+        </div>
+      )}
     </Collapsible>
   );
 };
