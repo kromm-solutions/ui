@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Package root (packages/registry) — resolvable regardless of process.cwd().
+// NOTE: keep fileURLToPath(import.meta.url); import.meta.dirname is undefined
+// when this module is bundled into the Next.js client runtime.
 const PACKAGE_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   ".."
@@ -23,5 +25,5 @@ export const readFileFromRoot = async (relativePath: string) => {
       lastError = error;
     }
   }
-  throw lastError;
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
 };

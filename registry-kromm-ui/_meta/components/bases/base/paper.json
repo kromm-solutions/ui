@@ -1,0 +1,10 @@
+[
+  {
+    "description": "A paper sheet with a folded corner and custom content.",
+    "name": "paper-default",
+    "order": 1,
+    "title": "Default",
+    "file": "registry-kromm-ui/bases/base/examples/paper/paper-default.tsx",
+    "path": "registry-kromm-ui/bases/base/examples/paper/paper-default.tsx"
+  }
+]
