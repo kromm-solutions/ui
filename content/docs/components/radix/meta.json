@@ -1,8 +1,4 @@
 {
   "title": "Radix UI",
-  "pages": [
-    "paper",
-    "signature-pad",
-    "your-component"
-  ]
+  "pages": ["paper", "signature-pad", "your-component"]
 }

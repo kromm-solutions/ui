@@ -5,7 +5,7 @@ import type { ChangelogPage } from "@/lib/changelog";
 import { getChangelogPages } from "@/lib/changelog";
 
 const ChangelogGrid = ({ pages }: { pages: ChangelogPage[] }) => (
-  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-2">
     {pages.map((page) => (
       <Link href={page.url} key={page.url} transitionTypes={["nav-forward"]}>
         <Card>

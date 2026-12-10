@@ -3,9 +3,16 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 
-type GitHubCommit = { sha: string };
-type GitHubFile = { filename: string; status: string };
-type GitHubCommitDetails = { files?: GitHubFile[] };
+interface GitHubCommit {
+  sha: string;
+}
+interface GitHubFile {
+  filename: string;
+  status: string;
+}
+interface GitHubCommitDetails {
+  files?: GitHubFile[];
+}
 
 const fallback = { name: "Paper", href: "/docs/components/base/paper" };
 
@@ -16,7 +23,9 @@ async function getLatestComponent() {
       "https://api.github.com/repos/kromm-solutions/ui/commits?path=content/docs/components&per_page=30",
       { headers, next: { revalidate: 600 } }
     );
-    if (!response.ok) return fallback;
+    if (!response.ok) {
+      return fallback;
+    }
 
     const commits = (await response.json()) as GitHubCommit[];
     for (const commit of commits) {
@@ -24,16 +33,22 @@ async function getLatestComponent() {
         `https://api.github.com/repos/kromm-solutions/ui/commits/${commit.sha}`,
         { headers, next: { revalidate: 600 } }
       );
-      if (!detailResponse.ok) break;
+      if (!detailResponse.ok) {
+        break;
+      }
 
       const details = (await detailResponse.json()) as GitHubCommitDetails;
       const added = details.files?.find(
         (file) =>
           file.status === "added" &&
-          /^content\/docs\/components\/(base|radix|aria)\/[^/]+\.mdx$/.test(file.filename) &&
+          /^content\/docs\/components\/(base|radix|aria)\/[^/]+\.mdx$/.test(
+            file.filename
+          ) &&
           !file.filename.endsWith("/your-component.mdx")
       );
-      if (!added) continue;
+      if (!added) {
+        continue;
+      }
 
       const parts = added.filename.split("/");
       const base = parts[3];

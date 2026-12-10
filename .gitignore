@@ -61,6 +61,9 @@ next-env.d.ts
 # local ZCode session artifacts
 /.zcode/
 
+# nested agent worktrees (separate checkouts, not project content)
+/.claude/worktrees/
+
 # OpenSpec artifacts (self-regenerated locally; fail CI lint scope if committed)
 /OPENSPEC.md
 /OPENSPEC.json

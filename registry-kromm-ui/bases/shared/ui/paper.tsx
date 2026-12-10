@@ -33,16 +33,12 @@ function roundedPath(points: [number, number][], radius: number) {
     return { point, start, end };
   });
 
-  return (
-    `M${segments[0].end.join(" ")}` +
-    segments
-      .map(({ point, start, end }, index) => {
-        const next = segments[(index + 1) % segments.length];
-        return `L${next.start.join(" ")}Q${next.point.join(" ")} ${next.end.join(" ")}`;
-      })
-      .join("") +
-    "Z"
-  );
+  return `M${segments[0].end.join(" ")}${segments
+    .map((_, index) => {
+      const next = segments[(index + 1) % segments.length];
+      return `L${next.start.join(" ")}Q${next.point.join(" ")} ${next.end.join(" ")}`;
+    })
+    .join("")}Z`;
 }
 
 export function Paper({
@@ -74,16 +70,17 @@ export function Paper({
     rounding
   );
 
-  const corner = fold > 0
-    ? roundedPath(
-        [
-          [viewWidth - fold - 0.5, 0.5],
-          [viewWidth - fold - 0.5, fold + 0.5],
-          [viewWidth - 0.5, fold + 0.5],
-        ],
-        rounding
-      )
-    : null;
+  const corner =
+    fold > 0
+      ? roundedPath(
+          [
+            [viewWidth - fold - 0.5, 0.5],
+            [viewWidth - fold - 0.5, fold + 0.5],
+            [viewWidth - 0.5, fold + 0.5],
+          ],
+          rounding
+        )
+      : null;
 
   return (
     <div
@@ -99,9 +96,7 @@ export function Paper({
         aria-hidden="true"
       >
         <path d={outline} fill={backgroundColor} stroke={borderColor} />
-        {corner && (
-          <path d={corner} fill={foldColor} stroke={borderColor} />
-        )}
+        {corner && <path d={corner} fill={foldColor} stroke={borderColor} />}
       </svg>
       <div className="relative size-full">{children}</div>
     </div>
