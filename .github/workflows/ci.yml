@@ -33,12 +33,14 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Setup
+        id: setup
         uses: ./.github/actions/setup
 
       - name: Lint and format
         run: pnpm check
 
       - name: Design-system lint (registry source, errors only)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm lint:ds:errors
 
   typecheck:
