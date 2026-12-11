@@ -1,4 +1,10 @@
 {
   "title": "Base UI",
-  "pages": ["code-block", "signature-pad", "rich-text-editor", "your-component"]
+  "pages": [
+    "code-block",
+    "paper",
+    "signature-pad",
+    "rich-text-editor",
+    "your-component"
+  ]
 }

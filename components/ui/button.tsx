@@ -1,6 +1,7 @@
 "use client";
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
@@ -74,22 +75,20 @@ const Button = ({
   };
 
   if (asChild && isValidElement(children)) {
-    const child = children as React.ReactElement<{
-      className?: string;
-      onClick?: (event: React.MouseEvent<HTMLElement, MouseEvent>) => void;
-    }>;
+    const child = children as React.ReactElement<
+      React.ComponentProps<typeof ButtonPrimitive>
+    >;
 
     return cloneElement(child, {
+      ...mergeProps<typeof ButtonPrimitive>(
+        { ...props, onClick: handleClick },
+        child.props
+      ),
       className: cn(
         buttonVariants({ size, variant }),
         className,
         child.props.className
       ),
-      onClick: (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
-        child.props.onClick?.(event);
-        feedback();
-        onClick?.(event as Parameters<NonNullable<ButtonProps["onClick"]>>[0]);
-      },
     });
   }
 

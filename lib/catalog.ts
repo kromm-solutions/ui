@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 interface MetaEntry {
@@ -16,12 +16,9 @@ interface CatalogComponent {
 }
 
 const bases = ["base", "aria", "radix"];
-const registryRoot = join(
-  process.cwd(),
-  "../../packages/registry/registry-kromm-ui"
-);
+const registryRoot = join(process.cwd(), "registry-kromm-ui");
 
-function loadMeta(base: string, component: string): MetaEntry[] {
+const loadMeta = (base: string, component: string): MetaEntry[] => {
   const metaPath = join(
     registryRoot,
     "bases",
@@ -36,22 +33,20 @@ function loadMeta(base: string, component: string): MetaEntry[] {
   } catch {
     return [];
   }
-}
+};
 
-function listComponents(base: string): string[] {
+const listComponents = (base: string): string[] => {
   const examplesDir = join(registryRoot, "bases", base, "examples");
   try {
-    const fs = require("node:fs");
-    return fs.readdirSync(examplesDir).filter((f: string) => {
-      const stat = fs.statSync(join(examplesDir, f));
-      return stat.isDirectory();
-    });
+    return readdirSync(examplesDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
   } catch {
     return [];
   }
-}
+};
 
-export function getCatalog(): CatalogComponent[] {
+export const getCatalog = (): CatalogComponent[] => {
   const items: CatalogComponent[] = [];
   for (const base of bases) {
     const comps = listComponents(base);
@@ -73,11 +68,10 @@ export function getCatalog(): CatalogComponent[] {
     }
   }
   return items;
-}
+};
 
-export function getComponent(
+export const getComponent = (
   base: string,
   title: string
-): CatalogComponent | undefined {
-  return getCatalog().find((c) => c.base === base && c.title === title);
-}
+): CatalogComponent | undefined =>
+  getCatalog().find((c) => c.base === base && c.title === title);

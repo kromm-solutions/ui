@@ -3,6 +3,7 @@ import { SITE } from "@/constants/site";
 import { AGENT_DOCS_DIRECTIVE_MARKDOWN } from "@/lib/agent-discovery/directive";
 import { requestOrigin } from "@/lib/agent-discovery/request-origin";
 import { markdownResponse } from "@/lib/api";
+import { docsContentRoute } from "@/lib/docs";
 
 export const revalidate = false;
 
@@ -17,9 +18,9 @@ ${AGENT_DOCS_DIRECTIVE_MARKDOWN}
 
 ## Quick links
 
-- [Get started](${base}${ROUTES.DOCS_INSTALLATION}.md)
-- [Browse components](${base}${ROUTES.DOCS_COMPONENTS}.md)
-- [Documentation](${base}${ROUTES.DOCS}.md)
+- [Get started](${base}${docsContentRoute}/installation/content.md)
+- [Browse components](${base}${docsContentRoute}/components/content.md)
+- [Documentation](${base}${docsContentRoute}/content.md)
 - [LLM index (llms.txt)](${base}${ROUTES.LLMS})
 - [API catalog](${base}${ROUTES.API_CATALOG})
 - [OpenAPI description](${base}${ROUTES.OPENAPI})

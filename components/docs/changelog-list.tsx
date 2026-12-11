@@ -43,7 +43,7 @@ const ChangelogGrid = ({ pages }: { pages: ChangelogPage[] }) => (
               )}
             </div>
 
-            <div className="space-y-0.5 px-4">
+            <div className="space-y-0.5 px-4 pt-2">
               <h3 className="text-sm font-medium leading-snug">
                 {page.data.title}
               </h3>
@@ -55,7 +55,7 @@ const ChangelogGrid = ({ pages }: { pages: ChangelogPage[] }) => (
             </div>
 
             {page.data.tags?.length ? (
-              <div className="mt-auto flex flex-wrap gap-1 px-4 pt-1">
+              <div className="mt-auto flex flex-wrap gap-1 px-4 pt-1 pb-2">
                 {page.data.tags.map((tag) => (
                   <Badge
                     key={tag}

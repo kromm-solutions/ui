@@ -60,7 +60,7 @@ const BrowseComponentsButton = () => {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <Link href={ROUTES.DOCS_COMPONENTS} transitionTypes={["nav-forward"]}>
+      <Link href={ROUTES.COMPONENTS} transitionTypes={["nav-forward"]}>
         <ComponentIcon
           className="hidden sm:inline"
           data-icon="inline-start"

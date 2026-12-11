@@ -1,58 +1,107 @@
 import { notFound } from "next/navigation";
-import * as React from "react";
+import type { ComponentType } from "react";
 
+import { ComponentPreview } from "@/components/docs/component-preview";
+import { DocsNavLink } from "@/components/docs/docs-nav-link";
+import { PageTransition } from "@/components/layout/page-transition";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ROUTES } from "@/constants/routes";
 import { getComponent, getCatalog } from "@/lib/catalog";
 
-function PatternPreview({
+const PatternPreview = async ({
   base,
   patternName,
+  component,
 }: {
   base: string;
   patternName: string;
-}) {
+  component: string;
+}) => {
   const importMap: Record<
     string,
-    Record<string, () => Promise<{ default: React.ComponentType }>>
+    Record<string, () => Promise<{ default: ComponentType }>>
   > = {
     aria: {
-      "signature-pad-default": () =>
-        import("@/registry-kromm-ui/bases/aria/examples/signature-pad/signature-pad-default").then(
-          (m) => ({ default: m.SignaturePadDefault })
-        ),
-      "signature-pad-field": () =>
-        import("@/registry-kromm-ui/bases/aria/examples/signature-pad/signature-pad-field").then(
-          (m) => ({ default: m.SignaturePadField })
-        ),
+      "rich-text-editor-default": async () => {
+        const { RichTextEditorDefault } =
+          await import("@/registry-kromm-ui/bases/aria/examples/rich-text-editor/rich-text-editor-default");
+        return { default: RichTextEditorDefault };
+      },
+      "rich-text-editor-full": async () => {
+        const { RichTextEditorFull } =
+          await import("@/registry-kromm-ui/bases/aria/examples/rich-text-editor/rich-text-editor-full");
+        return { default: RichTextEditorFull };
+      },
+      "signature-pad-default": async () => {
+        const { SignaturePadDefault } =
+          await import("@/registry-kromm-ui/bases/aria/examples/signature-pad/signature-pad-default");
+        return { default: SignaturePadDefault };
+      },
+      "signature-pad-field": async () => {
+        const { SignaturePadField } =
+          await import("@/registry-kromm-ui/bases/aria/examples/signature-pad/signature-pad-field");
+        return { default: SignaturePadField };
+      },
     },
     base: {
-      "code-block-collapsible": () =>
-        import("@/registry-kromm-ui/bases/base/examples/code-block/code-block-collapsible").then(
-          (m) => ({ default: m.CodeBlockCollapsible })
-        ),
-      "code-block-default": () =>
-        import("@/registry-kromm-ui/bases/base/examples/code-block/code-block-default").then(
-          (m) => ({ default: m.CodeBlockDefault })
-        ),
-      "signature-pad-default": () =>
-        import("@/registry-kromm-ui/bases/base/examples/signature-pad/signature-pad-default").then(
-          (m) => ({ default: m.SignaturePadDefault })
-        ),
-      "signature-pad-field": () =>
-        import("@/registry-kromm-ui/bases/base/examples/signature-pad/signature-pad-field").then(
-          (m) => ({ default: m.SignaturePadField })
-        ),
+      "code-block-collapsible": async () => {
+        const { CodeBlockCollapsible } =
+          await import("@/registry-kromm-ui/bases/base/examples/code-block/code-block-collapsible");
+        return { default: CodeBlockCollapsible };
+      },
+      "code-block-default": async () => {
+        const { CodeBlockDefault } =
+          await import("@/registry-kromm-ui/bases/base/examples/code-block/code-block-default");
+        return { default: CodeBlockDefault };
+      },
+      "paper-default": async () => {
+        const { PaperDefault } =
+          await import("@/registry-kromm-ui/bases/base/examples/paper/paper-default");
+        return { default: PaperDefault };
+      },
+      "rich-text-editor-default": async () => {
+        const { RichTextEditorDefault } =
+          await import("@/registry-kromm-ui/bases/base/examples/rich-text-editor/rich-text-editor-default");
+        return { default: RichTextEditorDefault };
+      },
+      "rich-text-editor-full": async () => {
+        const { RichTextEditorFull } =
+          await import("@/registry-kromm-ui/bases/base/examples/rich-text-editor/rich-text-editor-full");
+        return { default: RichTextEditorFull };
+      },
+      "signature-pad-default": async () => {
+        const { SignaturePadDefault } =
+          await import("@/registry-kromm-ui/bases/base/examples/signature-pad/signature-pad-default");
+        return { default: SignaturePadDefault };
+      },
+      "signature-pad-field": async () => {
+        const { SignaturePadField } =
+          await import("@/registry-kromm-ui/bases/base/examples/signature-pad/signature-pad-field");
+        return { default: SignaturePadField };
+      },
     },
     radix: {
-      "signature-pad-default": () =>
-        import("@/registry-kromm-ui/bases/radix/examples/signature-pad/signature-pad-default").then(
-          (m) => ({ default: m.SignaturePadDefault })
-        ),
-      "signature-pad-field": () =>
-        import("@/registry-kromm-ui/bases/radix/examples/signature-pad/signature-pad-field").then(
-          (m) => ({ default: m.SignaturePadField })
-        ),
+      "rich-text-editor-default": async () => {
+        const { RichTextEditorDefault } =
+          await import("@/registry-kromm-ui/bases/radix/examples/rich-text-editor/rich-text-editor-default");
+        return { default: RichTextEditorDefault };
+      },
+      "rich-text-editor-full": async () => {
+        const { RichTextEditorFull } =
+          await import("@/registry-kromm-ui/bases/radix/examples/rich-text-editor/rich-text-editor-full");
+        return { default: RichTextEditorFull };
+      },
+      "signature-pad-default": async () => {
+        const { SignaturePadDefault } =
+          await import("@/registry-kromm-ui/bases/radix/examples/signature-pad/signature-pad-default");
+        return { default: SignaturePadDefault };
+      },
+      "signature-pad-field": async () => {
+        const { SignaturePadField } =
+          await import("@/registry-kromm-ui/bases/radix/examples/signature-pad/signature-pad-field");
+        return { default: SignaturePadField };
+      },
     },
   };
 
@@ -65,32 +114,20 @@ function PatternPreview({
     );
   }
 
-  return <PatternLoader loader={loader} />;
-}
-
-function PatternLoader({
-  loader,
-}: {
-  loader: () => Promise<{ default: React.ComponentType }>;
-}) {
-  const [Component, setComponent] = React.useState<React.ComponentType | null>(
-    null
+  const { default: Component } = await loader();
+  return (
+    <ComponentPreview
+      src={`registry-kromm-ui/bases/${base}/examples/${component}/${patternName}.tsx`}
+    >
+      <Component />
+    </ComponentPreview>
   );
-  React.useEffect(() => {
-    loader().then((m) => setComponent(m.default));
-  }, [loader]);
-  if (!Component) {
-    return (
-      <div className="bg-muted p-4 rounded text-center text-sm">Loading...</div>
-    );
-  }
-  return <Component />;
-}
+};
 
-export function generateStaticParams() {
+export const generateStaticParams = () => {
   const catalog = getCatalog();
   return catalog.map((c) => ({ base: c.base, component: c.title }));
-}
+};
 
 export default async function ComponentPage({
   params,
@@ -104,45 +141,60 @@ export default async function ComponentPage({
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl">
-      <header className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold">{comp.name}</h1>
-        <Badge variant="outline">{comp.base}</Badge>
-      </header>
-      <p className="text-sm text-muted-foreground">{comp.description}</p>
+    <PageTransition>
+      <div className="p-6 space-y-6 max-w-4xl">
+        <DocsNavLink
+          href={ROUTES.COMPONENTS}
+          size="sm"
+          transitionTypes={["nav-back"]}
+        >
+          Components
+        </DocsNavLink>
+        <header className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-bold">{comp.name}</h1>
+          <Badge variant="outline">{comp.base}</Badge>
+        </header>
+        <p className="text-sm text-muted-foreground">{comp.description}</p>
 
-      {comp.patterns.length > 1 && (
-        <Tabs defaultValue={comp.patterns[0].name}>
-          <TabsList className="w-full">
+        {comp.patterns.length > 1 && (
+          <Tabs defaultValue={comp.patterns[0].name}>
+            <TabsList className="w-full">
+              {comp.patterns.map((p) => (
+                <TabsTrigger key={p.name} value={p.name}>
+                  {p.title}
+                </TabsTrigger>
+              ))}
+            </TabsList>
             {comp.patterns.map((p) => (
-              <TabsTrigger key={p.name} value={p.name}>
-                {p.title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {comp.patterns.map((p) => (
-            <TabsContent key={p.name} value={p.name} className="mt-4">
-              <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">{p.description}</p>
-                <div className="border rounded-lg overflow-hidden">
-                  <PatternPreview base={base} patternName={p.name} />
+              <TabsContent key={p.name} value={p.name} className="mt-4">
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    {p.description}
+                  </p>
+                  <PatternPreview
+                    base={base}
+                    component={component}
+                    patternName={p.name}
+                  />
                 </div>
-              </div>
-            </TabsContent>
-          ))}
-        </Tabs>
-      )}
+              </TabsContent>
+            ))}
+          </Tabs>
+        )}
 
-      {comp.patterns.length === 1 && (
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            {comp.patterns[0].description}
-          </p>
-          <div className="border rounded-lg overflow-hidden">
-            <PatternPreview base={base} patternName={comp.patterns[0].name} />
+        {comp.patterns.length === 1 && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              {comp.patterns[0].description}
+            </p>
+            <PatternPreview
+              base={base}
+              component={component}
+              patternName={comp.patterns[0].name}
+            />
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </PageTransition>
   );
 }
