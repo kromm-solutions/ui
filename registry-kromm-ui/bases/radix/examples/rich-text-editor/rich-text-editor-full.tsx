@@ -1,5 +1,7 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
+import { Select } from "radix-ui";
 import * as React from "react";
 
 import type {
@@ -14,13 +16,21 @@ import {
   RichTextEditorToolbarGroup,
   RichTextEditorToolbarSeparator,
   useRichTextEditor,
+  useRichTextEditorState,
 } from "@/registry-kromm-ui/bases/base/kromm-ui/rich-text-editor";
 
 const initialDocument: NonNullable<RichTextValue> = {
   content: [
     {
-      attrs: { level: 1 },
-      content: [{ text: "Escalation Playbook", type: "text" }],
+      attrs: {
+        level: 1,
+      },
+      content: [
+        {
+          text: "Escalation Playbook",
+          type: "text",
+        },
+      ],
       type: "heading",
     },
     {
@@ -30,36 +40,63 @@ const initialDocument: NonNullable<RichTextValue> = {
           type: "text",
         },
         {
-          attrs: { id: "usr_daniel", label: "Daniel Okafor" },
+          attrs: {
+            id: "usr_daniel",
+            label: "Daniel Okafor",
+          },
           type: "mention",
         },
-        { text: ".", type: "text" },
+        {
+          text: ".",
+          type: "text",
+        },
       ],
       type: "paragraph",
     },
     {
-      attrs: { level: 2 },
-      content: [{ text: "When to Escalate", type: "text" }],
+      attrs: {
+        level: 2,
+      },
+      content: [
+        {
+          text: "When to Escalate",
+          type: "text",
+        },
+      ],
       type: "heading",
     },
     {
       content: [
         {
-          attrs: { checked: true },
+          attrs: {
+            checked: true,
+          },
           content: [
             {
+              content: [
+                {
+                  text: "Tag the ticket with its tier",
+                  type: "text",
+                },
+              ],
               type: "paragraph",
-              content: [{ type: "text", text: "Tag the ticket with its tier" }],
             },
           ],
           type: "taskItem",
         },
         {
-          attrs: { checked: false },
+          attrs: {
+            checked: false,
+          },
           content: [
             {
+              content: [
+                {
+                  text: "Paste the search diagnostics",
+                  type: "text",
+                },
+              ],
               type: "paragraph",
-              content: [{ type: "text", text: "Paste the search diagnostics" }],
             },
           ],
           type: "taskItem",
@@ -67,7 +104,9 @@ const initialDocument: NonNullable<RichTextValue> = {
       ],
       type: "taskList",
     },
-    { type: "horizontalRule" },
+    {
+      type: "horizontalRule",
+    },
   ],
   type: "doc",
 };
@@ -83,7 +122,99 @@ const mentionSource = (query: string): RichTextMentionItem[] => {
   return people.filter((person) => person.label.toLowerCase().includes(q));
 };
 
-function HighlightControls() {
+const blockStyles = [
+  { label: "Text", value: "paragraph" },
+  { label: "Heading 1", value: "heading1" },
+  { label: "Heading 2", value: "heading2" },
+  { label: "Heading 3", value: "heading3" },
+  { label: "Quote", value: "blockquote" },
+  { label: "Code block", value: "codeBlock" },
+] as const;
+
+const BlockStyleSelect = () => {
+  const { editor, disabled, readOnly } = useRichTextEditor();
+  const state = useRichTextEditorState(editor);
+  const value =
+    blockStyles.find(
+      (style) => style.value !== "paragraph" && state[style.value]
+    )?.value ?? "paragraph";
+
+  const applyStyle = (next: string | null) => {
+    if (!editor || next === value || next === null) {
+      return;
+    }
+
+    const chain = editor.chain().focus().clearNodes();
+    switch (next) {
+      case "heading1": {
+        chain.setHeading({ level: 1 }).run();
+        break;
+      }
+      case "heading2": {
+        chain.setHeading({ level: 2 }).run();
+        break;
+      }
+      case "heading3": {
+        chain.setHeading({ level: 3 }).run();
+        break;
+      }
+      case "blockquote": {
+        chain.setBlockquote().run();
+        break;
+      }
+      case "codeBlock": {
+        chain.setCodeBlock().run();
+        break;
+      }
+      case "paragraph": {
+        chain.setParagraph().run();
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+  };
+
+  return (
+    <Select.Root
+      value={value}
+      onValueChange={applyStyle}
+      disabled={!editor || disabled || readOnly}
+    >
+      <Select.Trigger
+        aria-label="Block style"
+        className="border-input bg-background focus-visible:ring-ring/30 flex h-8 min-w-28 items-center justify-between gap-2 rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
+      >
+        <Select.Value />
+        <Select.Icon asChild>
+          <ChevronDown aria-hidden="true" className="size-4 opacity-60" />
+        </Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Content
+          position="popper"
+          sideOffset={4}
+          className="bg-popover text-popover-foreground z-50 min-w-36 rounded-md border p-1 shadow-md"
+        >
+          <Select.Viewport>
+            {blockStyles.map((style) => (
+              <Select.Item
+                key={style.value}
+                value={style.value}
+                className="cursor-default rounded-sm px-2 py-1.5 text-sm outline-none data-highlighted:bg-accent data-[state=checked]:font-medium"
+              >
+                <Select.ItemText>{style.label}</Select.ItemText>
+              </Select.Item>
+            ))}
+          </Select.Viewport>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
+  );
+};
+
+const HighlightControls = () => {
   const { editor } = useRichTextEditor();
   if (!editor) {
     return null;
@@ -98,7 +229,7 @@ function HighlightControls() {
           onClick={() =>
             editor.chain().focus().toggleHighlight({ color }).run()
           }
-          style={{ background: `var(--highlight-${color})` }}
+          style={{ background: `var(--highlight-${color}, ${color})` }}
           type="button"
         />
       ))}
@@ -108,9 +239,9 @@ function HighlightControls() {
       />
     </RichTextEditorToolbarGroup>
   );
-}
+};
 
-export function RichTextEditorFull() {
+export const RichTextEditorFull = () => {
   const [doc, setDoc] = React.useState<RichTextValue>(initialDocument);
   return (
     <div className="w-full max-w-2xl space-y-3">
@@ -121,6 +252,8 @@ export function RichTextEditorFull() {
         value={doc}
       >
         <RichTextEditorToolbar>
+          <BlockStyleSelect />
+          <RichTextEditorToolbarSeparator />
           <RichTextEditorToolbarGroup>
             <RichTextEditorToolbarButton aria-label="Undo" command="undo" />
             <RichTextEditorToolbarButton aria-label="Redo" command="redo" />
@@ -129,10 +262,6 @@ export function RichTextEditorFull() {
           <RichTextEditorToolbarGroup>
             <RichTextEditorToolbarButton aria-label="Bold" command="bold" />
             <RichTextEditorToolbarButton aria-label="Italic" command="italic" />
-            <RichTextEditorToolbarButton
-              aria-label="Heading 2"
-              command="heading2"
-            />
           </RichTextEditorToolbarGroup>
           <RichTextEditorToolbarSeparator />
           <HighlightControls />
@@ -144,4 +273,4 @@ export function RichTextEditorFull() {
       </p>
     </div>
   );
-}
+};

@@ -1,5 +1,7 @@
 "use client";
 
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import {
   Bold,
@@ -20,6 +22,8 @@ import {
 } from "lucide-react";
 import * as React from "react";
 
+import { Button } from "@/registry/bases/base/ui/button";
+
 import type { RichTextCommand } from "../core/types";
 import type { RichTextEditorState } from "../hooks/use-editor-state";
 import { useRichTextEditorState } from "../hooks/use-editor-state";
@@ -27,10 +31,20 @@ import { useRichTextEditor } from "../rich-text-editor-context";
 
 type RichTextEditorToolbarProps = React.ComponentProps<"div">;
 
+const toolbarVariants = cva("flex items-center gap-0.5 px-2 py-1.5", {
+  variants: {
+    variant: {
+      floating: "m-2 ring-1 ring-border rounded-md bg-muted/40",
+      default: "border-b bg-card/60  overflow-hidden",
+    },
+  },
+});
+
 export function RichTextEditorToolbar({
   className,
+  variant = "default",
   ...props
-}: RichTextEditorToolbarProps) {
+}: RichTextEditorToolbarProps & VariantProps<typeof toolbarVariants>) {
   const { disabled, readOnly } = useRichTextEditor();
 
   return (
@@ -40,10 +54,7 @@ export function RichTextEditorToolbar({
       role="toolbar"
       aria-label="Text formatting"
       aria-orientation="horizontal"
-      className={cn(
-        "flex flex-wrap items-center gap-0.5 border-b bg-card/60 px-2 py-1.5",
-        className
-      )}
+      className={cn(toolbarVariants({ variant }), className)}
       {...props}
     />
   );
@@ -128,6 +139,7 @@ export function RichTextEditorToolbarButton({
   command,
   disabled,
   run,
+  children,
   ...props
 }: RichTextEditorToolbarButtonProps) {
   const {
@@ -136,17 +148,16 @@ export function RichTextEditorToolbarButton({
     readOnly,
     features,
   } = useRichTextEditor();
+
   const state = useRichTextEditorState(editor);
 
   const commandStateKey = command ? COMMAND_STATE_KEYS[command] : null;
+
   const isActive = active ?? (commandStateKey ? state[commandStateKey] : false);
-  const baseDisabled = disabled ?? (contextDisabled || readOnly);
-  const isDisabled =
-    command === "undo"
-      ? baseDisabled || !state.canUndo
-      : command === "redo"
-        ? baseDisabled || !state.canRedo
-        : baseDisabled;
+
+  const baseDisabled = contextDisabled || readOnly || (disabled ?? false);
+
+  const isDisabled = isCommandDisabled(command, state, baseDisabled);
 
   const Icon = command ? COMMAND_ICONS[command] : null;
 
@@ -169,20 +180,20 @@ export function RichTextEditorToolbarButton({
   if (command === "taskList" && !features.tasks) {
     return null;
   }
+
   if (command === "insertTable" && !features.tables) {
     return null;
   }
 
   return (
-    <button
+    <Button
       {...props}
       aria-label={ariaLabel}
-      aria-pressed={isActive}
+      aria-pressed={
+        commandStateKey || active !== undefined ? isActive : undefined
+      }
       className={cn(
-        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors",
-        "hover:bg-accent hover:text-accent-foreground",
-        "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none",
-        "disabled:pointer-events-none disabled:opacity-50",
+        "text-muted-foreground",
         "aria-pressed:bg-accent aria-pressed:text-accent-foreground",
         className
       )}
@@ -192,9 +203,11 @@ export function RichTextEditorToolbarButton({
       disabled={isDisabled}
       onClick={handleClick}
       type="button"
+      variant="ghost"
+      size="icon-sm"
     >
-      {props.children ?? (Icon ? <Icon className="size-4" /> : null)}
-    </button>
+      {children ?? (Icon ? <Icon className="size-4" /> : null)}
+    </Button>
   );
 }
 
@@ -220,6 +233,24 @@ const COMMAND_STATE_KEYS: Partial<Record<RichTextCommand, ToolbarStateKey>> = {
   taskList: "taskList",
   underline: "underline",
 };
+
+/** Undo and redo carry their own availability on top of the disabled state. */
+function isCommandDisabled(
+  command: RichTextCommand | undefined,
+  state: RichTextEditorState,
+  baseDisabled: boolean
+): boolean {
+  if (baseDisabled) {
+    return true;
+  }
+  if (command === "undo") {
+    return !state.canUndo;
+  }
+  if (command === "redo") {
+    return !state.canRedo;
+  }
+  return false;
+}
 
 function runCommand(
   editor: NonNullable<ReturnType<typeof useRichTextEditor>["editor"]>,

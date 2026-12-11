@@ -140,13 +140,8 @@ export function RichTextEditorToolbarButton({
 
   const commandStateKey = command ? COMMAND_STATE_KEYS[command] : null;
   const isActive = active ?? (commandStateKey ? state[commandStateKey] : false);
-  const baseDisabled = disabled ?? (contextDisabled || readOnly);
-  const isDisabled =
-    command === "undo"
-      ? baseDisabled || !state.canUndo
-      : command === "redo"
-        ? baseDisabled || !state.canRedo
-        : baseDisabled;
+  const baseDisabled = contextDisabled || readOnly || (disabled ?? false);
+  const isDisabled = isCommandDisabled(command, state, baseDisabled);
 
   const Icon = command ? COMMAND_ICONS[command] : null;
 
@@ -177,7 +172,9 @@ export function RichTextEditorToolbarButton({
     <button
       {...props}
       aria-label={ariaLabel}
-      aria-pressed={isActive}
+      aria-pressed={
+        commandStateKey || active !== undefined ? isActive : undefined
+      }
       className={cn(
         "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors",
         "hover:bg-accent hover:text-accent-foreground",
@@ -220,6 +217,24 @@ const COMMAND_STATE_KEYS: Partial<Record<RichTextCommand, ToolbarStateKey>> = {
   taskList: "taskList",
   underline: "underline",
 };
+
+/** Undo and redo carry their own availability on top of the disabled state. */
+function isCommandDisabled(
+  command: RichTextCommand | undefined,
+  state: RichTextEditorState,
+  baseDisabled: boolean
+): boolean {
+  if (baseDisabled) {
+    return true;
+  }
+  if (command === "undo") {
+    return !state.canUndo;
+  }
+  if (command === "redo") {
+    return !state.canRedo;
+  }
+  return false;
+}
 
 function runCommand(
   editor: NonNullable<ReturnType<typeof useRichTextEditor>["editor"]>,

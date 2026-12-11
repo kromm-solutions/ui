@@ -15,7 +15,7 @@ export function RichTextEditorContent({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const { editor, readOnly, disabled } = useRichTextEditor();
+  const { editor, features, readOnly, disabled } = useRichTextEditor();
 
   return (
     <EditorContent
@@ -27,6 +27,8 @@ export function RichTextEditorContent({
         "text-foreground flex min-h-32 w-full flex-1 flex-col text-base/7",
         "[&_.tiptap]:flex-1 [&_.tiptap]:break-words [&_.tiptap]:outline-none",
         "[&_.tiptap]:px-4 [&_.tiptap]:py-3",
+        features.blockHandle && !disabled && !readOnly && "[&_.tiptap]:pl-14",
+        "[&_.tiptap>.is-editor-empty:first-child]:before:pointer-events-none [&_.tiptap>.is-editor-empty:first-child]:before:float-left [&_.tiptap>.is-editor-empty:first-child]:before:h-0 [&_.tiptap>.is-editor-empty:first-child]:before:text-muted-foreground [&_.tiptap>.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
         "[&_.tiptap>*+*]:mt-3",
         "[&_.tiptap_h1]:text-2xl/9 [&_.tiptap_h1]:font-semibold [&_.tiptap_h1]:tracking-tight",
         "[&_.tiptap_h2]:text-xl/8 [&_.tiptap_h2]:font-semibold [&_.tiptap_h2]:tracking-tight",
@@ -37,6 +39,10 @@ export function RichTextEditorContent({
         "[&_.tiptap_ol]:list-decimal [&_.tiptap_ol]:ps-6",
         "[&_.tiptap_li+li]:mt-1",
         "[&_.tiptap_li::marker]:text-muted-foreground",
+        "[&_.tiptap_ul[data-type=taskList]]:list-none [&_.tiptap_ul[data-type=taskList]]:ps-2",
+        "[&_.tiptap_li[data-type=taskItem]]:flex [&_.tiptap_li[data-type=taskItem]]:items-start [&_.tiptap_li[data-type=taskItem]]:gap-2",
+        "[&_.tiptap_li[data-checked=true]>div]:text-muted-foreground [&_.tiptap_li[data-checked=true]>div]:line-through",
+        "[&_.tiptap_.ProseMirror-selectednode]:outline-2 [&_.tiptap_.ProseMirror-selectednode]:outline-ring/50",
         "[&_.tiptap_blockquote]:text-muted-foreground [&_.tiptap_blockquote]:border-s-2 [&_.tiptap_blockquote]:ps-4",
         "[&_.tiptap_pre]:bg-muted [&_.tiptap_pre]:rounded-md [&_.tiptap_pre]:px-4 [&_.tiptap_pre]:py-3 [&_.tiptap_pre]:font-mono [&_.tiptap_pre]:text-sm",
         "[&_.tiptap_:not(pre)>code]:bg-muted [&_.tiptap_:not(pre)>code]:rounded-sm [&_.tiptap_:not(pre)>code]:px-1 [&_.tiptap_:not(pre)>code]:py-0.5 [&_.tiptap_:not(pre)>code]:font-mono [&_.tiptap_:not(pre)>code]:text-sm",

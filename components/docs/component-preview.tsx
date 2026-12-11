@@ -27,11 +27,11 @@ export const ComponentPreview = ({
   }
 
   return (
-    <div className="my-6 overflow-hidden rounded-xl border">
+    <div className="overflow-hidden rounded-xl border">
       {preview ? (
         <div
           className={cn(
-            "preview relative flex min-h-[300px] w-full items-center justify-center bg-muted/10 p-6 sm:p-10",
+            "preview relative flex min-h-[300px] w-full items-center justify-center bg-muted/10",
             className
           )}
         >

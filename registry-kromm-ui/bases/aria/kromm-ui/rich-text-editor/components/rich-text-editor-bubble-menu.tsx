@@ -54,13 +54,23 @@ export function RichTextEditorBubbleMenu({
 
     const parentRect = parent.getBoundingClientRect();
     const menuWidth = menuRef.current?.offsetWidth ?? 0;
+    const menuHeight = menuRef.current?.offsetHeight ?? 0;
+    const selectionTop = start.top - parentRect.top;
+    const centeredLeft =
+      (start.left + end.left) / 2 - parentRect.left - menuWidth / 2;
 
     setPosition({
       left: Math.max(
-        8,
-        (start.left + end.left) / 2 - parentRect.left - menuWidth / 2
+        4,
+        Math.min(centeredLeft, parentRect.width - menuWidth - 4)
       ),
-      top: Math.max(0, start.top - parentRect.top - 8),
+      top:
+        selectionTop >= menuHeight + 8
+          ? selectionTop - menuHeight - 8
+          : Math.min(
+              start.bottom - parentRect.top + 8,
+              parentRect.height - menuHeight - 4
+            ),
     });
   }, [
     editor,
@@ -70,7 +80,7 @@ export function RichTextEditorBubbleMenu({
     state.isSelectionEmpty,
   ]);
 
-  if (!visible || !position) {
+  if (!visible) {
     return null;
   }
 
@@ -79,10 +89,10 @@ export function RichTextEditorBubbleMenu({
       ref={menuRef}
       data-slot="rich-text-editor-bubble-menu"
       className={cn(
-        "bg-popover text-popover-foreground absolute z-50 flex -translate-y-full items-center gap-0.5 rounded-md border p-1 shadow-md",
+        "bg-popover text-popover-foreground absolute z-50 flex max-w-[calc(100%-8px)] flex-wrap items-center gap-0.5 rounded-md border p-1 shadow-md",
         className
       )}
-      style={{ left: position.left, top: position.top }}
+      style={position ?? { visibility: "hidden" }}
       {...props}
     >
       {children}

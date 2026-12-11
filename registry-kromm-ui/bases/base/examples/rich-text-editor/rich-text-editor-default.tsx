@@ -1,5 +1,6 @@
 "use client";
 
+import { File } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -15,8 +16,14 @@ import {
 
 export function RichTextEditorDefault() {
   return (
-    <RichTextEditor className="w-full max-w-2xl" placeholder="Escribe algo…">
-      <RichTextEditorToolbar>
+    <RichTextEditor
+      className="w-full max-w-2xl min-h-[300px] border-none rounded-none"
+      placeholder="Escribe algo…"
+    >
+      <header>
+        <File />
+      </header>
+      <RichTextEditorToolbar variant="floating">
         <RichTextEditorToolbarGroup>
           <RichTextEditorToolbarButton aria-label="Undo" command="undo" />
           <RichTextEditorToolbarButton aria-label="Redo" command="redo" />

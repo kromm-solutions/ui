@@ -58,7 +58,8 @@ export function useRichTextEditorInstance({
   onValueChangeRef.current = onValueChange;
 
   const editor = useEditor({
-    content: defaultValue ?? value ?? undefined,
+    content:
+      value === undefined ? (defaultValue ?? undefined) : (value ?? undefined),
     editable: !(disabled || readOnly),
     editorProps: {
       attributes: {
